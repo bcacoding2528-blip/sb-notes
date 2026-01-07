@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Account Suspended | SB-NOTES{% endblock %}
+
+{% block content %}
+<div style="text-align: center; padding: 100px 20px;">
+    <i class="fas fa-user-lock" style="font-size: 80px; color: #e74c3c; margin-bottom: 20px;"></i>
+    <h1 style="color: #c0392b;">Access Temporarily Restricted</h1>
+    <p style="font-size: 18px; color: #7f8c8d;">
+        Your account has been suspended for 12 hours due to 10 security violations.<br>
+        Multiple attempts to copy, print, or inspect code were detected.
+    </p>
+    
+    <div style="background: #fdf2f2; border: 1px solid #f5c6cb; display: inline-block; padding: 20px; border-radius: 10px; margin-top: 20px;">
+        <h4 style="margin: 0; color: #721c24;">Your access will be restored at:</h4>
+        <h2 style="margin: 10px 0; color: #e74c3c;">{{ release_time }}</h2>
+        <p style="font-size: 12px; color: #95a5a6; margin: 0;">© 2026 SB-NOTES SECURITY SYSTEM</p>
+    </div>
+
+    <div style="margin-top: 30px;">
+        <a href="/login" class="btn" style="background: #34495e; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Back to Login</a>
+    </div>
+</div>
+{% endblock %}

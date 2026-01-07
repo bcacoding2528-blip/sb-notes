@@ -1,0 +1,54 @@
+{
+    "students": {
+        "srinjoy.biswas@sbnotes.log": {
+            "id": "srinjoy.biswas@sbnotes.log",
+            "full_name": "srinjoy biswas",
+            "email": "srinjoyy.biswass@gmail.com",
+            "mobile": "9123955581",
+            "password": "SB8015",
+            "profile_image": "/static/profiles/WhatsApp_Image_2025-07-19_at_22.21.48_eb5cb9b5.jpg",
+            "blocked": false,
+            "violations": 8,
+            "created_at": "2026-01-07T13:48:55.682326"
+        },
+        "rohit.biswas@sbnotes.log": {
+            "id": "rohit.biswas@sbnotes.log",
+            "full_name": "rohit biswas",
+            "email": "srinjoyb2004@gmail.com",
+            "mobile": "9830256585",
+            "password": "SB3161",
+            "profile_image": "",
+            "blocked": false,
+            "violations": 8,
+            "created_at": "2026-01-07T20:48:28.575499"
+        }
+    },
+    "admins": {
+        "admin@28": {
+            "password": "Bca_145",
+            "role": "main"
+        }
+    },
+    "notes": [
+        {
+            "id": "1767800386",
+            "title": "Dig",
+            "department": "BCA",
+            "semester": "Semester 1",
+            "price": 100,
+            "file_path": "/notes_storage/Operating_Systems_From_0_to_1.pdf",
+            "payment_enabled": true,
+            "buyers": [
+                "rohit.biswas@sbnotes.log",
+                "srinjoy.biswas@sbnotes.log"
+            ],
+            "created_at": "2026-01-07T21:09:46.729670"
+        }
+    ],
+    "settings": {
+        "website_on": true,
+        "reason": "",
+        "resume_time": "",
+        "payment_enabled": false
+    }
+}

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        .invoice-wrapper {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            border: 1px solid #dcdde1;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #ffffff;
+        }
+        .invoice-header {
+            background-color: #2c3e50;
+            color: #ffffff;
+            padding: 30px;
+            text-align: center;
+        }
+        .invoice-body {
+            padding: 40px;
+            color: #2f3640;
+        }
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .invoice-table th {
+            text-align: left;
+            border-bottom: 2px solid #3498db;
+            padding: 10px;
+            font-size: 14px;
+        }
+        .invoice-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+        .total-row {
+            font-weight: bold;
+            font-size: 18px;
+            color: #27ae60;
+            background-color: #f9f9f9;
+        }
+        .security-banner {
+            background-color: #fff5f5;
+            border: 1px dashed #e74c3c;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #c0392b;
+            text-align: center;
+        }
+        .footer {
+            background-color: #f1f2f6;
+            padding: 20px;
+            text-align: center;
+            font-size: 11px;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="invoice-wrapper">
+        <div class="invoice-header">
+            <h1 style="margin:0;">SB-NOTES</h1>
+            <p style="margin:5px 0 0 0;">Official Payment Receipt</p>
+            <p style="font-size: 10px; opacity: 0.8;">© 2026 SB-NOTES. All Rights Reserved.</p>
+        </div>
+
+        <div class="invoice-body">
+            <h3 style="color: #27ae60;">Payment Successful</h3>
+            <p>Dear {{ first_name }}, your payment of <strong>₹100</strong> has been successfully processed. You now have permanent reading access to this module. © 2026 SB-NOTES</p>
+            
+            <table class="invoice-table">
+                <thead>
+                    <tr>
+                        <th>Item Description</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <strong>{{ subject_name }}</strong><br>
+                            <span style="font-size: 12px; color: #7f8c8d;">{{ module_name }} - {{ dept_name }} (Sem {{ sem_no }})</span>
+                        </td>
+                        <td>₹100.00</td>
+                    </tr>
+                    <tr class="total-row">
+                        <td>Total Paid</td>
+                        <td>₹100.00</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p><strong>Transaction ID:</strong> {{ txn_id }}</p>
+            <p><strong>Date:</strong> {{ current_date }}</p>
+            <p><strong>Time:</strong> {{ current_time }}</p>
+
+            <div class="security-banner">
+                <strong>LEGAL WARNING:</strong> This note is digitally watermarked with your User ID ({{ user_id }}) and Mobile ({{ mobile }}). Any attempt to screenshot, record, or distribute this material will lead to permanent account termination and legal action under Indian Copyright Law. © 2026 SB-NOTES
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>This is a computer-generated invoice from the <strong>SB-NOTES Machine</strong>. No signature is required.</p>
+            <p>Thank you for supporting quality education. © 2026 SB-NOTES</p>
+            <p style="margin-top: 10px; font-weight: bold; color: #2c3e50;">System Developed by SB-NOTES Machine</p>
+            <p style="font-size: 9px;">Timestamp: {{ current_date }} {{ current_time }}</p>
+        </div>
+    </div>
+</body>
+</html>

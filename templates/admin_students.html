@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}Student Management | SB-NOTES{% endblock %}
+
+{% block content %}
+
+<style>
+.admin-box{
+    max-width:1200px;
+    margin:auto;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.header h2{
+    color:#1e3a8a;
+}
+
+.controls{
+    display:flex;
+    gap:10px;
+}
+
+.search input{
+    width:230px;
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+.filter-btn{
+    padding:10px 14px;
+    border-radius:8px;
+    border:none;
+    cursor:pointer;
+    background:#2563eb;
+    color:white;
+    font-size:12px;
+}
+
+.table-wrapper{
+    overflow-x:auto;
+    background:white;
+    border-radius:12px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:12px;
+    font-size:13px;
+    text-align:left;
+    border-bottom:1px solid #eee;
+}
+
+th{
+    background:#f3f4f6;
+    font-weight:600;
+}
+
+.status-active{
+    color:#16a34a;
+    font-weight:bold;
+}
+
+.status-blocked{
+    color:#dc2626;
+    font-weight:bold;
+}
+
+.blocked-row{
+    background:#fee2e2;
+}
+
+.action-btn{
+    padding:6px 12px;
+    font-size:12px;
+    border-radius:6px;
+    cursor:pointer;
+    text-decoration:none;
+}
+
+.block{
+    background:#dc2626;
+    color:white;
+}
+
+.unblock{
+    background:#16a34a;
+    color:white;
+}
+</style>
+
+<div class="admin-box">
+
+    <div class="header">
+        <h2>Student Management</h2>
+
+        <div class="controls">
+            <button class="filter-btn" onclick="toggleBlocked()">Show Blocked</button>
+            <div class="search">
+                <input id="searchInput" placeholder="Search student...">
+            </div>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table id="studentTable">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Mobile</th>
+                    <th>Status</th>
+                    <th>Violations</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for s in students %}
+                <tr class="{% if s.blocked %}blocked-row{% endif %}">
+                    <td>{{ s.full_name }}</td>
+                    <td>{{ s.email }}</td>
+                    <td>{{ s.mobile }}</td>
+                    <td>
+                        {% if s.blocked %}
+                            <span class="status-blocked">BLOCKED</span>
+                        {% else %}
+                            <span class="status-active">ACTIVE</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ s.violations }}</td>
+                    <td>
+                        {% if s.blocked %}
+                            <a class="action-btn unblock"
+                               href="/admin/unblock/{{ s.id }}"
+                               onclick="return confirm('Unblock this student?')">
+                               Unblock
+                            </a>
+                        {% else %}
+                            <a class="action-btn block"
+                               href="/admin/block/{{ s.id }}"
+                               onclick="return confirm('Block this student?')">
+                               Block
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+<script>
+let showBlockedOnly = false;
+
+// Search filter
+document.getElementById("searchInput").addEventListener("keyup", function(){
+    let filter = this.value.toLowerCase();
+    let rows = document.querySelectorAll("#studentTable tbody tr");
+
+    rows.forEach(row=>{
+        row.style.display = row.innerText.toLowerCase().includes(filter) ? "" : "none";
+    });
+});
+
+// Show only blocked toggle
+function toggleBlocked(){
+    showBlockedOnly = !showBlockedOnly;
+    let rows = document.querySelectorAll("#studentTable tbody tr");
+
+    rows.forEach(row=>{
+        if(showBlockedOnly){
+            row.style.display = row.classList.contains("blocked-row") ? "" : "none";
+        } else {
+            row.style.display = "";
+        }
+    });
+}
+</script>
+
+{% endblock %}
+

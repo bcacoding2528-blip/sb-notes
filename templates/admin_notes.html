@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Notes Management | SB-NOTES{% endblock %}
+
+{% block content %}
+
+<style>
+.admin-notes{
+    max-width:1200px;
+    margin:auto;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.header h2{
+    color:#1e3a8a;
+}
+
+.upload-box{
+    background:linear-gradient(145deg,#ffffff,#f1f5f9);
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+    margin-bottom:25px;
+}
+
+.upload-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:12px;
+}
+
+.notes-table{
+    background:white;
+    border-radius:12px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:12px;
+    font-size:13px;
+    border-bottom:1px solid #eee;
+}
+
+th{
+    background:#f3f4f6;
+}
+
+.action-btn{
+    padding:6px 10px;
+    font-size:12px;
+    border-radius:6px;
+    text-decoration:none;
+    margin-right:4px;
+}
+
+.edit{background:#2563eb;color:white;}
+.delete{background:#dc2626;color:white;}
+.toggle{background:#16a34a;color:white;}
+</style>
+
+<div class="admin-notes">
+
+    <div class="header">
+        <h2>Notes Management</h2>
+        <input placeholder="Search notes...">
+    </div>
+
+    <div class="upload-box">
+        <h3>Upload New Note</h3>
+        <form method="POST" enctype="multipart/form-data">
+
+            <div class="upload-grid">
+                <input name="title" placeholder="Title" required>
+                <input name="department" placeholder="Department" required>
+                <input name="semester" placeholder="Semester" required>
+                <input name="price" placeholder="Price ₹" required>
+                <input type="file" name="file" required>
+            </div>
+
+            <button class="btn" style="margin-top:10px;">Upload Note</button>
+
+        </form>
+    </div>
+
+    <div class="notes-table">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Department</th>
+                    <th>Semester</th>
+                    <th>Price</th>
+                    <th>Payment</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for n in notes %}
+                <tr>
+                    <td>{{ n.title }}</td>
+                    <td>{{ n.department }}</td>
+                    <td>{{ n.semester }}</td>
+                    <td>₹{{ n.price }}</td>
+                    <td>
+                        {% if n.payment_enabled %}
+                            Enabled
+                        {% else %}
+                            Disabled
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a class="action-btn edit" href="/admin/edit-note/{{ n.id }}">Edit</a>
+                        <a class="action-btn delete" href="/admin/delete-note/{{ n.id }}">Delete</a>
+                        <a class="action-btn toggle" href="/admin/toggle-payment/{{ n.id }}">Toggle</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

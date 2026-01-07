@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | SB-NOTES{% endblock %}
+
+{% block content %}
+
+<style>
+.dashboard{
+    max-width:1100px;
+    margin:auto;
+}
+
+.welcome{
+    background:linear-gradient(135deg,#2563eb,#1e40af);
+    color:white;
+    padding:30px;
+    border-radius:14px;
+    margin-bottom:30px;
+}
+
+.welcome h2{
+    margin-bottom:5px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:linear-gradient(145deg,#ffffff,#f1f5f9);
+    padding:25px;
+    border-radius:14px;
+    box-shadow:0 8px 18px rgba(0,0,0,0.12);
+    transition:0.3s;
+    cursor:pointer;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+.card h3{
+    color:#1e3a8a;
+    margin-bottom:8px;
+}
+
+.card p{
+    font-size:13px;
+    color:#444;
+}
+
+.quick-actions{
+    margin-top:30px;
+    text-align:center;
+}
+
+.quick-actions a{
+    margin:5px;
+}
+</style>
+
+<div class="dashboard">
+
+    <div class="welcome">
+        <h2>Welcome, {{ student.full_name }}</h2>
+        <p>Your personalized notes dashboard</p>
+    </div>
+
+    <div class="grid">
+
+        <div class="card" onclick="location.href='/student/profile'">
+            <h3>My Profile</h3>
+            <p>View and update your profile picture and mobile number.</p>
+        </div>
+
+        <div class="card" onclick="location.href='/student/notes'">
+            <h3>Suggested Notes</h3>
+            <p>Notes recommended based on your department and semester.</p>
+        </div>
+
+        <div class="card" onclick="location.href='/student/notes?all=true'">
+            <h3>View All Notes</h3>
+            <p>Browse notes from other semesters and departments.</p>
+        </div>
+
+        <div class="card">
+            <h3>Change Theme</h3>
+            <p>Switch between light and dark mode.</p>
+        </div>
+
+        <div class="card">
+            <h3>Send Feedback</h3>
+            <p>Share your experience and suggestions.</p>
+        </div>
+
+        <div class="card" onclick="location.href='/logout'">
+            <h3>Logout</h3>
+            <p>Securely exit your account.</p>
+        </div>
+
+    </div>
+
+    <div class="quick-actions">
+        <a class="btn" href="/student/notes">Open Notes</a>
+        <a class="btn" href="/student/profile">Edit Profile</a>
+    </div>
+
+</div>
+
+{% endblock %}

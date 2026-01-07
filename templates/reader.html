@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+{% block title %}Secure Reader | SB-NOTES{% endblock %}
+{% block content %}
+
+<style>
+.reader-container{
+    max-width:1200px;
+    margin:auto;
+    background:#111827;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+
+/* Header */
+.reader-header{
+    background:#020617;
+    color:white;
+    padding:12px 18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+/* Controls */
+.controls{
+    display:flex;
+    gap:10px;
+    align-items:center;
+}
+
+.controls button{
+    background:#2563eb;
+    border:none;
+    color:white;
+    padding:6px 12px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:13px;
+}
+
+.controls button:hover{
+    background:#1d4ed8;
+}
+
+.page-info{
+    font-size:12px;
+    opacity:0.8;
+}
+
+/* Progress */
+.progress-bar{
+    height:4px;
+    background:#1f2933;
+}
+.progress{
+    height:100%;
+    width:0%;
+    background:#2563eb;
+}
+
+/* Body */
+.reader-body{
+    position:relative;
+    background:#020617;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:15px;
+}
+
+canvas{
+    background:white;
+    max-width:100%;
+    border-radius:6px;
+}
+
+/* Watermark */
+.watermark{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    grid-template-rows:repeat(3,1fr);
+    opacity:0.15;
+}
+
+.watermark span{
+    font-size:13px;
+    color:#60a5fa;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transform:rotate(-20deg);
+    user-select:none;
+}
+
+/* Footer */
+.reader-footer{
+    background:#020617;
+    color:#9ca3af;
+    padding:10px;
+    font-size:12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+/* Mobile Controls */
+.mobile-controls{
+    display:none;
+    gap:10px;
+}
+
+.mobile-controls button{
+    flex:1;
+    padding:10px;
+    font-size:14px;
+}
+
+/* Responsive */
+@media(max-width:768px){
+    .controls{ display:none; }
+    .mobile-controls{ display:flex; }
+}
+
+/* Warning */
+.warning{
+    position:fixed;
+    top:20px;
+    right:20px;
+    background:#dc2626;
+    color:white;
+    padding:10px 15px;
+    border-radius:6px;
+    font-size:13px;
+    display:none;
+    z-index:999;
+}
+</style>
+
+<div class="reader-container">
+
+    <!-- HEADER -->
+    <div class="reader-header">
+        <strong>{{ note.title }}</strong>
+
+        <div class="controls">
+            <button onclick="prevPage()">◀ Prev</button>
+            <button onclick="nextPage()">Next ▶</button>
+            <button onclick="zoomIn()">＋</button>
+            <button onclick="zoomOut()">－</button>
+            <button onclick="saveBookmark()">🔖</button>
+            <span class="page-info" id="pageInfo">Page 1 / 1</span>
+        </div>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <!-- BODY -->
+    <div class="reader-body">
+
+        <!-- Watermark -->
+        <div class="watermark">
+            {% for i in range(9) %}
+            <span>{{ student.full_name }} • {{ student.email }}</span>
+            {% endfor %}
+        </div>
+
+        <canvas id="pdfCanvas"></canvas>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="reader-footer">
+        <span>Secure View Mode Enabled</span>
+
+        <!-- Mobile Buttons -->
+        <div class="mobile-controls">
+            <button onclick="prevPage()">◀ Prev</button>
+            <button onclick="nextPage()">Next ▶</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- Copyright -->
+<div style="text-align:center;color:#9ca3af;font-size:11px;margin-top:10px;">
+    © <span id="year"></span> SB-NOTES. All Rights Reserved.
+</div>
+
+<div class="warning" id="warning">Unauthorized action detected!</div>
+
+<!-- PDFJS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<script>
+document.getElementById("year").innerText = new Date().getFullYear();
+
+/* ===============================
+   SMART PDF READER SCRIPT
+================================ */
+
+const url = "{{ pdf_path }}";
+const STORAGE_KEY = "sb_reader_{{ note.id }}";
+
+let pdfDoc = null;
+let pageNum = 1;
+let scale = 1.2;
+
+const canvas = document.getElementById("pdfCanvas");
+const ctx = canvas.getContext("2d");
+
+// Load saved session
+const savedState = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+if(savedState.page) pageNum = savedState.page;
+if(savedState.scale) scale = savedState.scale;
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+// Load PDF
+pdfjsLib.getDocument(url).promise.then(pdf=>{
+    pdfDoc = pdf;
+    renderPage();
+});
+
+// Render Page
+function renderPage(){
+    pdfDoc.getPage(pageNum).then(page=>{
+        const viewport = page.getViewport({ scale });
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+
+        page.render({ canvasContext: ctx, viewport });
+
+        document.getElementById("pageInfo").innerText =
+            `Page ${pageNum} / ${pdfDoc.numPages}`;
+
+        document.getElementById("progress").style.width =
+            (pageNum/pdfDoc.numPages*100) + "%";
+
+        saveProgress();
+    });
+}
+
+// Save progress automatically
+function saveProgress(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        page: pageNum,
+        scale: scale
+    }));
+}
+
+// Controls
+function nextPage(){
+    if(pageNum < pdfDoc.numPages){
+        pageNum++;
+        renderPage();
+    }
+}
+
+function prevPage(){
+    if(pageNum > 1){
+        pageNum--;
+        renderPage();
+    }
+}
+
+function zoomIn(){
+    scale += 0.1;
+    renderPage();
+}
+
+function zoomOut(){
+    scale = Math.max(0.6, scale - 0.1);
+    renderPage();
+}
+
+// Bookmark
+function saveBookmark(){
+    localStorage.setItem(STORAGE_KEY + "_bookmark", pageNum);
+    alert("Bookmark saved at page " + pageNum);
+}
+
+// Keyboard Support
+document.addEventListener("keydown", e=>{
+    if(e.key === "ArrowRight") nextPage();
+    if(e.key === "ArrowLeft") prevPage();
+    if(e.key === "+") zoomIn();
+    if(e.key === "-") zoomOut();
+});
+
+// Mobile Swipe
+let startX = 0;
+canvas.addEventListener("touchstart", e=>{
+    startX = e.touches[0].clientX;
+});
+canvas.addEventListener("touchend", e=>{
+    let diff = e.changedTouches[0].clientX - startX;
+    if(diff > 60) prevPage();
+    if(diff < -60) nextPage();
+});
+
+// Mouse Scroll Zoom
+canvas.addEventListener("wheel", e=>{
+    e.preventDefault();
+    if(e.deltaY < 0) zoomIn();
+    else zoomOut();
+});
+
+// Jump to bookmark if exists
+const bookmark = localStorage.getItem(STORAGE_KEY + "_bookmark");
+if(bookmark){
+    pageNum = parseInt(bookmark);
+}
+</script>
+
+<!-- FORCE DISABLE RIGHT CLICK -->
+<script>
+document.addEventListener("contextmenu", function(e) {
+    e.preventDefault();
+    if (typeof registerViolation === "function") {
+        registerViolation("Right Click Attempt");
+    }
+});
+</script>
+
+<script src="/static/js/security.js"></script>
+
+{% endblock %}

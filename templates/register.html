@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Register | SB-NOTES{% endblock %}
+
+{% block content %}
+
+<style>
+.register-box{
+    max-width:480px;
+    margin:60px auto;
+    background:linear-gradient(145deg,#ffffff,#f1f5f9);
+    padding:35px;
+    border-radius:14px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.12);
+    animation:fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(20px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+.register-box h2{
+    text-align:center;
+    margin-bottom:25px;
+    color:#1e3a8a;
+    letter-spacing:0.5px;
+}
+
+.register-box label{
+    font-size:13px;
+    font-weight:600;
+    color:#374151;
+    display:block;
+    margin-top:12px;
+}
+
+.register-box input{
+    width:100%;
+    padding:12px;
+    border-radius:8px;
+    border:1px solid #d1d5db;
+    margin-top:6px;
+    font-size:14px;
+    transition:0.2s;
+}
+
+.register-box input:focus{
+    outline:none;
+    border-color:#2563eb;
+    box-shadow:0 0 0 2px rgba(37,99,235,0.15);
+}
+
+.terms{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:13px;
+    margin-top:15px;
+}
+
+.terms input{
+    width:auto;
+    accent-color:#2563eb;
+}
+
+.terms a{
+    color:#2563eb;
+    text-decoration:none;
+}
+
+.terms a:hover{
+    text-decoration:underline;
+}
+
+.error{
+    background:#fee2e2;
+    color:#b91c1c;
+    font-size:13px;
+    padding:8px;
+    border-radius:6px;
+    margin-bottom:12px;
+    text-align:center;
+}
+
+button.btn{
+    margin-top:20px;
+    width:100%;
+    padding:12px;
+    font-size:15px;
+    border-radius:8px;
+    font-weight:600;
+}
+</style>
+
+<div class="register-box">
+
+    <h2>Create Your Account</h2>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+
+        <label>First Name</label>
+        <input name="first_name" placeholder="Enter first name" required>
+
+        <label>Last Name</label>
+        <input name="last_name" placeholder="Enter last name" required>
+
+        <label>Mobile Number</label>
+        <input name="mobile" maxlength="10" placeholder="Enter mobile number" required>
+
+        <label>Email Address</label>
+        <input type="email" name="email" placeholder="Enter email address" required>
+
+        <div class="terms">
+            <input type="checkbox" required>
+            <span>I agree to the <a href="/terms" target="_blank">Terms & Conditions</a></span>
+        </div>
+
+        <button class="btn">Send OTP</button>
+
+    </form>
+
+</div>
+
+{% endblock %}

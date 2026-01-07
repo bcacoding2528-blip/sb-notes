@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Control Center | SB-NOTES{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-sidebar">
+        <div class="admin-info">
+            <i class="fas fa-user-shield"></i>
+            <h3>Main Admin</h3>
+            <p>{{ session.user_id }}</p>
+            <p class="copyright-tag">© 2026 SB-NOTES</p>
+        </div>
+        <nav class="admin-nav">
+            <button onclick="showTab('site-control')" class="tab-btn active">Site Status</button>
+            <button onclick="showTab('academic-mgt')" class="tab-btn">Manage Notes & Dept</button>
+            <button onclick="showTab('payment-control')" class="tab-btn">Payment Control</button>
+            <button onclick="showTab('student-mgt')" class="tab-btn">Student Management</button>
+            <button onclick="showTab('admin-mgt')" class="tab-btn">Admin Staff</button>
+        </nav>
+    </div>
+
+    <div class="admin-main">
+        
+        <section id="site-control" class="tab-content active">
+            <h2>Website Kill Switch</h2>
+            <div class="card shadow">
+                <form action="/admin/toggle-site" method="POST">
+                    <div class="status-indicator {% if config.is_online %}online{% else %}offline{% endif %}">
+                        Current Status: {{ 'ONLINE' if config.is_online else 'OFFLINE' }}
+                    </div>
+                    <div class="form-group">
+                        <label>Maintenance Reason</label>
+                        <input type="text" name="reason" value="{{ config.reason }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Auto-On Timer (Minutes)</label>
+                        <input type="number" name="timer" placeholder="60">
+                    </div>
+                    <button type="submit" class="btn-kill {{ 'btn-danger' if config.is_online else 'btn-success' }}">
+                        {{ 'Switch OFF' if config.is_online else 'Switch ON' }}
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <section id="academic-mgt" class="tab-content">
+            <h2>Academic Management</h2>
+            <p class="copyright-tag">© 2026 SB-NOTES Notes Engine</p>
+            
+            <div class="card" style="margin-bottom: 20px;">
+                <h4>Add Department</h4>
+                <form action="/admin/add-dept" method="POST" style="display:flex; gap:10px;">
+                    <input type="text" name="dept_name" placeholder="e.g. BCA" required>
+                    <button type="submit" class="btn-success-sm" style="padding:10px;">Add</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h4>Upload Note & Module</h4>
+                <form action="/admin/upload-note" method="POST" enctype="multipart/form-data">
+                    <div class="form-grid">
+                        <select name="dept" required>
+                            <option value="">Select Dept</option>
+                            {% for dept in departments_list %}
+                            <option value="{{ dept }}">{{ dept }}</option>
+                            {% endfor %}
+                        </select>
+                        <select name="sem" required>
+                            <option value="">Select Sem</option>
+                            {% for i in range(1, 9) %}<option value="{{ i }}">Sem {{ i }}</option>{% endfor %}
+                        </select>
+                        <input type="text" name="subject" placeholder="Subject Name" required>
+                        <input type="text" name="module" placeholder="Module Name/No" required>
+                        <input type="file" name="note_file" accept=".pdf" required>
+                        <div style="display:flex; align-items:center; gap:5px;">
+                            <input type="checkbox" name="is_paid" checked> <label>Paid (₹100)</label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-auth" style="margin-top:15px;">Upload Note</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="payment-control" class="tab-content">
+            <h2>Global Payment Toggles</h2>
+            <table class="admin-table">
+                <thead>
+                    <tr><th>Dept</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for dept, data in departments_data.items() %}
+                    <tr>
+                        <td>{{ dept }}</td>
+                        <td><span class="badge {{ 'bg-success' if data.payment_on else 'bg-danger' }}">
+                            {{ '₹100 Enabled' if data.payment_on else 'Free Mode' }}</span></td>
+                        <td><form action="/admin/toggle-pay/{{ dept }}" method="POST"><button class="btn-sm">Toggle</button></form></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section id="student-mgt" class="tab-content">
+            <h2>Student History</h2>
+            <table class="admin-table">
+                <thead>
+                    <tr><th>User ID</th><th>Violations</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ student.user_id }}</td>
+                        <td class="{{ 'text-danger' if student.violations >= 8 }}">{{ student.violations }}/10</td>
+                        <td>{{ student.status }}</td>
+                        <td><a href="/admin/block/{{ student.user_id }}" class="btn-danger-sm">Block/Unblock</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section id="admin-mgt" class="tab-content">
+            <h2>Admin Staffing</h2>
+            <div class="card">
+                <form action="/admin/add-staff" method="POST">
+                    <input type="text" name="full_name" placeholder="Full Name" required>
+                    <input type="email" name="admin_email" placeholder="Email" required>
+                    <input type="tel" name="mobile" placeholder="Mobile" required>
+                    <button type="submit" class="btn-auth">Add Admin</button>
+                </form>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<style>
+    .admin-container { display: flex; min-height: 90vh; background: #f4f7f6; }
+    .admin-sidebar { width: 250px; background: #2c3e50; color: white; padding: 20px; }
+    .admin-info { text-align: center; margin-bottom: 30px; border-bottom: 1px solid #3e4f5f; padding-bottom: 20px; }
+    .tab-btn { width: 100%; padding: 12px; background: none; border: none; color: #bdc3c7; text-align: left; cursor: pointer; border-bottom: 1px solid #34495e; }
+    .tab-btn.active { background: #34495e; color: white; border-left: 4px solid #3498db; }
+    
+    .admin-main { flex: 1; padding: 40px; overflow-y: auto; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    
+    .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    
+    .admin-table { width: 100%; background: white; border-collapse: collapse; margin-top: 20px; }
+    .admin-table th, .admin-table td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+    
+    .status-indicator { padding: 10px; border-radius: 5px; font-weight: bold; margin-bottom: 15px; text-align: center; }
+    .online { background: #d4edda; color: #155724; }
+    .offline { background: #f8d7da; color: #721c24; }
+
+    .btn-kill { width: 100%; padding: 12px; border: none; border-radius: 5px; color: white; cursor: pointer; }
+    .btn-danger { background: #e74c3c; }
+    .btn-success { background: #27ae60; }
+    .btn-auth { background: #2c3e50; color: white; padding: 10px; border: none; width: 100%; border-radius: 5px; cursor: pointer; }
+    .copyright-tag { font-size: 10px; color: #95a5a6; text-transform: uppercase; margin-top: 5px; }
+</style>
+
+<script>
+    function showTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+</script>
+{% endblock %}

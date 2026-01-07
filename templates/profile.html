@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile | SB-NOTES{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-card shadow">
+        <div class="profile-header">
+            <h2>Student Profile</h2>
+            <p class="copyright-tag">© 2026 SB-NOTES Secure Portal</p>
+        </div>
+
+        <form action="/update-profile" method="POST" enctype="multipart/form-data">
+            <div class="avatar-upload">
+                <div class="avatar-preview">
+                    {% if student.profile_pic %}
+                        <img src="{{ url_for('static', filename='profiles/' + student.profile_pic) }}" id="imagePreview">
+                    {% else %}
+                        <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" id="imagePreview">
+                    {% endif %}
+                </div>
+                <div class="avatar-edit">
+                    <input type='file' id="imageUpload" name="profile_pic" accept=".png, .jpg, .jpeg" />
+                    <label for="imageUpload"><i class="fas fa-camera"></i> Change Photo</label>
+                </div>
+                <p class="nag-text">© 2026 SB-NOTES - Official Photo Identification</p>
+            </div>
+
+            <div class="profile-details">
+                <div class="detail-group">
+                    <label>Full Name</label>
+                    <input type="text" value="{{ student.first_name }} {{ student.last_name }}" readonly class="locked-field">
+                </div>
+
+                <div class="detail-group">
+                    <label>Registration Email ID</label>
+                    <input type="email" value="{{ student.email }}" readonly class="locked-field">
+                </div>
+
+                <div class="detail-group">
+                    <label>User ID (@sbnotes.log)</label>
+                    <input type="text" value="{{ student.user_id }}" readonly class="locked-field">
+                </div>
+
+                <div class="detail-group">
+                    <label>Mobile Number (Editable)</label>
+                    <input type="tel" name="mobile" value="{{ student.mobile }}" required>
+                </div>
+
+                <div class="detail-group">
+                    <label>Department</label>
+                    <select name="department" required>
+                        <option value="">Select Department</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept }}" {% if student.department == dept %}selected{% endif %}>{{ dept }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="security-disclaimer">
+                <p>Note: Name and Email cannot be changed as per SB-NOTES security policy. © 2026 SB-NOTES</p>
+            </div>
+
+            <button type="submit" class="btn-save">Save Changes</button>
+        </form>
+    </div>
+</div>
+
+<style>
+    .profile-container { display: flex; justify-content: center; padding: 40px 20px; }
+    .profile-card { background: white; width: 100%; max-width: 550px; padding: 30px; border-radius: 15px; border: 1px solid #eee; text-align: center; }
+    
+    .avatar-upload { position: relative; max-width: 150px; margin: 0 auto 30px; }
+    .avatar-preview { width: 150px; height: 150px; border-radius: 100%; border: 4px solid #f8f8f8; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1); overflow: hidden; }
+    .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+    
+    .avatar-edit { position: absolute; right: 10px; bottom: 10px; }
+    .avatar-edit input { display: none; }
+    .avatar-edit label { width: 34px; height: 34px; background: #2c3e50; color: white; border-radius: 100%; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+    
+    .profile-details { text-align: left; margin-top: 20px; }
+    .detail-group { margin-bottom: 15px; }
+    .detail-group label { font-size: 12px; font-weight: 600; color: #7f8c8d; display: block; margin-bottom: 5px; }
+    .detail-group input, .detail-group select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+    
+    .locked-field { background-color: #f1f2f6; cursor: not-allowed; color: #2c3e50; font-weight: 600; }
+    
+    .btn-save { width: 100%; padding: 14px; background: #2c3e50; color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 20px; }
+    
+    .security-disclaimer { background: #fff5f5; padding: 10px; border-radius: 5px; margin-top: 20px; border-left: 4px solid #e74c3c; }
+    .security-disclaimer p { font-size: 11px; color: #c53030; margin: 0; }
+    .nag-text { font-size: 9px; color: #bdc3c7; margin-top: 5px; text-transform: uppercase; }
+</style>
+
+<script>
+    // Live Preview of Profile Picture Upload
+    document.getElementById('imageUpload').onchange = function (evt) {
+        const [file] = this.files;
+        if (file) {
+            document.getElementById('imagePreview').src = URL.createObjectURL(file);
+        }
+    }
+</script>
+{% endblock %}

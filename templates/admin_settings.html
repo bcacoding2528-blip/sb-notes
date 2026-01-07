@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}System Settings | SB-NOTES{% endblock %}
+
+{% block content %}
+
+<style>
+.settings-container{
+    max-width:1000px;
+    margin:auto;
+}
+
+.section{
+    background:linear-gradient(145deg,#ffffff,#f1f5f9);
+    padding:25px;
+    border-radius:14px;
+    box-shadow:0 8px 18px rgba(0,0,0,0.12);
+    margin-bottom:25px;
+}
+
+.section h3{
+    color:#1e3a8a;
+    margin-bottom:12px;
+}
+
+.toggle-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:15px 0;
+}
+
+.status{
+    padding:5px 12px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:bold;
+}
+
+.on{background:#dcfce7;color:#166534;}
+.off{background:#fee2e2;color:#991b1b;}
+
+textarea{
+    width:100%;
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #ccc;
+    resize:none;
+}
+
+input{
+    margin-top:8px;
+}
+
+button.btn{
+    margin-top:12px;
+}
+</style>
+
+<div class="settings-container">
+
+    <!-- WEBSITE CONTROL -->
+    <div class="section">
+        <h3>Website Control</h3>
+
+        <div class="toggle-row">
+            <span>Website Status</span>
+            {% if settings.website_on %}
+                <span class="status on">ONLINE</span>
+            {% else %}
+                <span class="status off">OFFLINE</span>
+            {% endif %}
+        </div>
+
+        <form method="POST" action="/admin/toggle-website">
+
+            <label>Maintenance Reason</label>
+            <textarea name="reason" rows="3">{{ settings.reason }}</textarea>
+
+            <label>Resume Time</label>
+            <input type="datetime-local" name="resume_time" value="{{ settings.resume_time }}">
+
+            <button class="btn">
+                {% if settings.website_on %}
+                    Turn Website OFF
+                {% else %}
+                    Turn Website ON
+                {% endif %}
+            </button>
+
+        </form>
+    </div>
+
+    <!-- PAYMENT CONTROL -->
+    <div class="section">
+        <h3>Payment Control</h3>
+
+        <div class="toggle-row">
+            <span>Global Payment Status</span>
+            {% if settings.payment_enabled %}
+                <span class="status on">ENABLED</span>
+            {% else %}
+                <span class="status off">DISABLED</span>
+            {% endif %}
+        </div>
+
+        <form method="POST" action="/admin/toggle-payment">
+            <button class="btn">
+                {% if settings.payment_enabled %}
+                    Disable Payments
+                {% else %}
+                    Enable Payments
+                {% endif %}
+            </button>
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

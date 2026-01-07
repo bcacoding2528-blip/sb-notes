@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Notes | SB-NOTES{% endblock %}
+
+{% block content %}
+
+<style>
+.notes-container{
+    max-width:1100px;
+    margin:auto;
+}
+
+.page-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.page-title h2{
+    color:#1e3a8a;
+}
+
+.filter{
+    font-size:13px;
+}
+
+.notes-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+}
+
+.note-card{
+    background:linear-gradient(145deg,#ffffff,#f1f5f9);
+    padding:22px;
+    border-radius:14px;
+    box-shadow:0 8px 18px rgba(0,0,0,0.12);
+    transition:0.3s;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+}
+
+.note-card:hover{
+    transform:translateY(-5px);
+}
+
+.note-card h3{
+    color:#1e3a8a;
+    margin-bottom:8px;
+}
+
+.note-card p{
+    font-size:13px;
+    color:#444;
+}
+
+.note-meta{
+    font-size:12px;
+    margin-top:10px;
+    color:#666;
+}
+
+.note-actions{
+    margin-top:15px;
+    display:flex;
+    gap:10px;
+}
+
+.empty-box{
+    text-align:center;
+    background:#f3f4f6;
+    padding:40px;
+    border-radius:12px;
+    color:#555;
+}
+</style>
+
+<div class="notes-container">
+
+    <div class="page-title">
+        <h2>{{ page_title }}</h2>
+        <div class="filter">
+            <a href="/student/notes">Suggested</a> |
+            <a href="/student/notes?all=true">View All</a>
+        </div>
+    </div>
+
+    {% if notes|length == 0 %}
+        <div class="empty-box">
+            <h3>No Notes Found</h3>
+            <p>Sorry, no notes available for your selection.</p>
+        </div>
+    {% else %}
+
+    <div class="notes-grid">
+
+        {% for note in notes %}
+        <div class="note-card">
+
+            <div>
+                <h3>{{ note.title }}</h3>
+                <p>{{ note.description }}</p>
+
+                <div class="note-meta">
+                    Department: {{ note.department }} <br>
+                    Semester: {{ note.semester }} <br>
+                    Price: ₹{{ note.price }}
+                </div>
+            </div>
+
+            <div class="note-actions">
+                {% if note.purchased %}
+                    <a class="btn" href="/student/read/{{ note.id }}">Read</a>
+                {% else %}
+                    <a class="btn" href="/pay/{{ note.id }}">Buy</a>
+                {% endif %}
+            </div>
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

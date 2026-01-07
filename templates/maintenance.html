@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Maintenance | SB-NOTES{% endblock %}
+
+{% block content %}
+
+<style>
+.maintenance-box{
+    max-width:600px;
+    margin:60px auto;
+    background:white;
+    padding:40px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:0 5px 15px rgba(0,0,0,0.15);
+}
+
+.maintenance-box h1{
+    color:#dc2626;
+    margin-bottom:10px;
+}
+
+.maintenance-box p{
+    font-size:15px;
+    margin:10px 0;
+    color:#333;
+}
+
+.time{
+    background:#f3f4f6;
+    padding:10px;
+    border-radius:6px;
+    font-weight:bold;
+    margin-top:15px;
+}
+</style>
+
+<div class="maintenance-box">
+
+    <h1>Website Under Maintenance</h1>
+
+    <p>
+        The SB-NOTES platform is temporarily unavailable due to scheduled maintenance.
+    </p>
+
+    <p><b>Reason:</b> {{ reason }}</p>
+
+    <div class="time">
+        Expected Resume Time: {{ resume_time }}
+    </div>
+
+    <p style="margin-top:20px;font-size:13px;color:#666;">
+        We apologize for the inconvenience. Please check back later.
+    </p>
+
+</div>
+
+{% endblock %}
